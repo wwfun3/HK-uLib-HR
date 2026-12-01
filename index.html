@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>香港各大專院校圖書館開放時間表 (雲端同步版)</title>
-    <!-- 引入 SheetJS 以支援前端直接讀取 Excel (.xlsx/.xls/.csv) -->
+    <title>香港各大專院校圖書館開放時間表</title>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <style>
         :root {
@@ -35,7 +34,7 @@
         .kpi-card { background: var(--surface); padding: 1rem 1.25rem; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid rgba(30,58,138,0.08); display: flex; align-items: center; gap: 1rem; }
         .kpi-icon { width: 44px; height: 44px; border-radius: 10px; background: var(--primary-bg); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
         .kpi-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
-        .kpi-val { font-size: 1.25rem; font-weight: 700; color: var(--primary-dark); line-height: 1.2; }
+        .kpi-val { font-size: 1.2rem; font-weight: 700; color: var(--primary-dark); line-height: 1.2; }
 
         .controls { background: var(--surface); border-radius: var(--radius); padding: 1.25rem 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; border: 1px solid rgba(30,58,138,0.1); }
         .controls-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
@@ -61,7 +60,6 @@
         .btn-sm { padding: 0.3rem 0.55rem; font-size: 0.76rem; }
         .controls-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 
-        /* 管理員工具列 */
         .admin-bar {
             display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius);
             padding: 0.9rem 1.25rem; margin-bottom: 1.25rem; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
@@ -80,7 +78,7 @@
         .table-scroll { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 0.85rem; min-width: 1250px; }
         thead { background: linear-gradient(90deg, var(--primary-dark), #1e40af); color: white; }
-        th { padding: 0.85rem 0.75rem; text-align: left; font-weight: 600; font-size: 0.77rem; white-space: nowrap; cursor: pointer; }
+        th { padding: 0.85rem 0.75rem; text-align: left; font-weight: 600; font-size: 0.77rem; white-space: nowrap; }
         tbody tr { border-bottom: 1px solid var(--border); }
         tbody tr:nth-child(even) { background: #f8fafc; }
         tbody tr:hover { background: var(--primary-bg-soft); }
@@ -92,13 +90,12 @@
         .table-card.view-cards .table-scroll { display: none; }
         .table-card.view-cards .cards-view { display: flex; }
         .uni-card { background: white; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.85rem 1rem; }
-        .card-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; }
         .card-week-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.4rem; margin-top: 0.65rem; background: #f8fafc; padding: 0.6rem; border-radius: 6px; }
         .card-day-box { font-size: 0.78rem; display: flex; flex-direction: column; }
         .card-day-name { font-weight: 700; color: var(--text-muted); font-size: 0.7rem; }
-        .card-day-hours { font-family: monospace; font-weight: 600; }
-        .card-details { display: none; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); font-size: 0.82rem; }
-        .uni-card.expanded .card-details { display: block; }
+        .card-day-hours { font-family: monospace; font-weight: 600; white-space: pre-line; }
+        .card-details { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px dashed var(--border); font-size: 0.82rem; }
 
         .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); backdrop-filter: blur(4px); z-index: 1000; align-items: center; justify-content: center; padding: 1rem; }
         .modal-backdrop.open { display: flex; }
@@ -128,15 +125,14 @@
             </div>
             <div class="kpi-card">
                 <div class="kpi-icon">☁️</div>
-                <div><div class="kpi-label">資料同步狀態</div><div class="kpi-val" id="syncStatus" style="font-size:1rem;">連線中…</div></div>
+                <div><div class="kpi-label">資料同步狀態</div><div class="kpi-val" id="syncStatus">連線中…</div></div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-icon">🔐</div>
-                <div><div class="kpi-label">管理模式</div><div class="kpi-val" id="adminStateText" style="font-size:1rem;">唯讀瀏覽</div></div>
+                <div><div class="kpi-label">管理模式</div><div class="kpi-val" id="adminStateText">唯讀瀏覽</div></div>
             </div>
         </div>
 
-        <!-- 管理員操作列（解鎖後顯示） -->
         <div class="admin-bar" id="adminBar">
             <div style="font-weight:700; color:#92400e; font-size:0.9rem;">🛠️ 管理員模式已啟用（可直接編輯單筆或匯入 Excel）</div>
             <div class="admin-actions">
@@ -176,7 +172,7 @@
                     <label>&nbsp;</label>
                     <div class="controls-actions">
                         <button type="button" class="btn btn-secondary" id="refreshBtn">🔄 重新整理</button>
-                        <button type="button" class="btn btn-secondary" id="exportBtn">📤 匯出 Excel/CSV</button>
+                        <button type="button" class="btn btn-secondary" id="exportBtn">📤 匯出 Excel</button>
                         <button type="button" class="btn btn-primary" id="unlockAdminBtn">🔑 管理員更新</button>
                     </div>
                 </div>
@@ -185,7 +181,7 @@
 
         <div class="stats-bar">
             <div>顯示 <strong id="showingCount">0</strong> 間院校資料</div>
-            <div style="font-size:0.78rem;">💡 提示：匯出之 CSV/Excel 可直接修改後重新上傳覆蓋</div>
+            <div style="font-size:0.78rem;">💡 提示：匯出之 Excel 可直接修改後重新上傳覆蓋</div>
         </div>
 
         <div class="table-card" id="tableCard">
@@ -253,9 +249,45 @@
         </div>
     </div>
 
+    <!-- 管理員密碼輸入彈窗（遮蔽輸入字元） -->
+    <div class="modal-backdrop" id="pinModal">
+        <div class="modal-card" style="max-width: 380px;">
+            <div class="modal-header">
+                <h3>🔑 管理員身分驗證</h3>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('pinModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="adminPinInput">請輸入管理員密碼 (ADMIN PIN)</label>
+                    <div style="display: flex; gap: 0.4rem; align-items: center;">
+                        <input type="password" id="adminPinInput" placeholder="••••••" autocomplete="current-password" />
+                        <button type="button" class="btn btn-secondary btn-sm" id="togglePinVisBtn" style="height: 36px; padding: 0 0.65rem;">顯示</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('pinModal')">取消</button>
+                <button type="button" class="btn btn-primary" id="confirmPinBtn">確認解鎖</button>
+            </div>
+        </div>
+    </div>
+
     <script>
-        // ★ 請將此網址替換為你的 Google Apps Script 網頁應用程式網址
+        // ★ Replace with your Google Apps Script Web App URL (/exec)
         const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxC84vSoBErUj-zB6fNr0mIYZIUke6tfBQ89OryUdBkoyUgSx4fD8grXJ033fTn53kh/exec";
+
+        // Default fallback records (used if Google Sheet is initially empty)
+        const defaultRecords = [
+            { id: 1, university: "HKU", mon: "08:30–22:00", tue: "08:30–22:00", wed: "08:30–22:00", thu: "08:30–22:00", fri: "08:30–22:00", sat: "09:00–17:00", sun: "09:00–17:00", remark: "週六、日較短；Library 24 Study Hub 24 小時已剔除", link: "https://lib.hku.hk/general/hours/index.html" },
+            { id: 2, university: "CUHK", mon: "08:20–22:00", tue: "08:20–22:00", wed: "08:20–22:00", thu: "08:20–22:00", fri: "08:20–22:00", sat: "08:20–19:00", sun: "11:00–19:00", remark: "週六、日較短；University Library 主館時間", link: "https://www.lib.cuhk.edu.hk/en/use/hours/calendar/" },
+            { id: 3, university: "HKUST", mon: "08:00–23:00", tue: "08:00–23:00", wed: "08:00–23:00", thu: "08:00–23:00", fri: "08:00–23:00", sat: "09:00–21:00", sun: "10:00–21:00", remark: "以 G/F Entrance 為主館時間；Learning Commons 24 小時已剔除", link: "https://library.hkust.edu.hk/open-hours/" },
+            { id: 4, university: "PolyU", mon: "08:30–23:00", tue: "08:30–23:00", wed: "08:30–23:00", thu: "08:30–23:00", fri: "08:30–23:00", sat: "08:30–23:00", sun: "12:00–23:00", remark: "今週屬 Term Time（31 Aug–22 Nov 2026）；週日較遲開館；24 小時自修中心已剔除", link: "https://www.lib.polyu.edu.hk/about-us/hours" },
+            { id: 5, university: "CityU", mon: "08:30–23:00", tue: "08:30–23:00", wed: "08:30–23:00", thu: "08:30–23:00", fri: "08:30–23:00", sat: "08:30–23:00", sun: "08:30–23:00", remark: "全週相同", link: "https://www.cityu.edu.hk/lib/about/hours.htm" },
+            { id: 6, university: "HKBU", mon: "08:30–23:00", tue: "08:30–23:00", wed: "08:30–23:00", thu: "08:30–23:00", fri: "08:30–23:00", sat: "09:00–21:00", sun: "13:00–19:00", remark: "週六、日較短；2–3/F Academic Commons 24 小時已剔除", link: "https://library.hkbu.edu.hk/using-the-library/opening-hours/regular-service-hours/" },
+            { id: 7, university: "Lingnan", mon: "08:30–21:00", tue: "08:30–21:00", wed: "08:30–21:00", thu: "08:30–21:00", fri: "08:30–21:00", sat: "09:30–18:00", sun: "13:00–18:00", remark: "週六、日較短；通宵自修區已剔除", link: "https://www.library.ln.edu.hk/en/use/hours/open" },
+            { id: 8, university: "EdUHK", mon: "LP/F, G/F, 2/F, 4/F 24 hours;\n1/F, 3/F 08:30–00:00", tue: "LP/F, G/F, 2/F, 4/F 24 hours;\n1/F, 3/F 08:30–00:00", wed: "LP/F, G/F, 2/F, 4/F 24 hours;\n1/F, 3/F 08:30–00:00", thu: "LP/F, G/F, 2/F, 4/F 24 hours;\n1/F, 3/F 08:30–00:00", fri: "LP/F, G/F, 2/F, 4/F 24 hours;\n1/F, 3/F 08:30–00:00", sat: "LP/F, G/F, 2/F, 4/F 24 hours;\n1/F, 3/F 08:30–22:00", sun: "LP/F, G/F, 2/F, 4/F 24 hours;\n1/F, 3/F 10:00–22:00", remark: "今週考試期，按樓層列出；Mong Man Wai Library", link: "https://www.lib.eduhk.hk/opening-hours/mmw-library" },
+            { id: 9, university: "HKMU", mon: "09:00–22:00", tue: "09:00–22:00", wed: "09:00–22:00", thu: "09:00–22:00", fri: "09:00–22:00", sat: "12:00–21:00", sun: "12:00–21:00", remark: "Stanley Ho Library（Main Campus）及 Ho Sik Yee Library 時間相同", link: "https://www.hkmu.edu.hk/lib/using-the-library/hours/" }
+        ];
 
         let tableData = [];
         let adminPin = sessionStorage.getItem("libAdminPin") || "";
@@ -283,22 +315,26 @@
                 const res = await fetch(GAS_WEB_APP_URL);
                 const json = await res.json();
                 if (json.status === "success") {
-                    tableData = json.data;
-                    statusEl.textContent = "已同步 Google Sheets";
+                    tableData = json.data.length > 0 ? json.data : [...defaultRecords];
+                    statusEl.textContent = json.data.length > 0 ? "已同步 Google Sheets" : "雲端空表（顯示預設）";
                     document.getElementById("lastUpdatedTime").textContent = "最後同步：" + new Date().toLocaleTimeString();
                     populateFilter();
                     render();
                 } else {
                     statusEl.textContent = "讀取失敗";
-                    alert("讀取錯誤：" + json.message);
+                    tableData = [...defaultRecords];
+                    populateFilter();
+                    render();
                 }
             } catch (err) {
                 statusEl.textContent = "離線／未設定 API";
-                console.error(err);
+                tableData = [...defaultRecords];
+                populateFilter();
+                render();
             }
         }
 
-        async function sendPostAction(payload) {
+        async function sendPostAction(payload, silentSuccess = false) {
             const statusEl = document.getElementById("syncStatus");
             statusEl.textContent = "寫入雲端中…";
             try {
@@ -308,19 +344,21 @@
                 });
                 const json = await res.json();
                 if (json.status === "success") {
-                    alert("✅ " + json.message);
-                    await loadCloudData();
+                    if (!silentSuccess) alert("✅ " + json.message);
+                    if (payload.action !== "verify") await loadCloudData();
+                    return true;
                 } else {
                     alert("❌ 操作失敗：" + json.message);
-                    statusEl.textContent = "寫入失敗";
+                    statusEl.textContent = "驗證／寫入失敗";
+                    return false;
                 }
             } catch (err) {
                 alert("❌ 連線錯誤：" + err.message);
                 statusEl.textContent = "連線錯誤";
+                return false;
             }
         }
 
-        // 解析上傳的 Excel / CSV 檔案並標準化欄位
         function handleExcelUpload(file, mode) {
             if (!file) return;
             const reader = new FileReader();
@@ -335,7 +373,6 @@
                     return;
                 }
 
-                // 兼容匯出之 CSV 標題或英文鍵值
                 const mapped = rawRows.map((r, idx) => ({
                     id: r.id || r["No."] || (idx + 1),
                     university: r.university || r["University"] || "",
@@ -418,7 +455,7 @@
                 tbody.appendChild(tr);
 
                 const card = document.createElement("div");
-                card.className = "uni-card expanded";
+                card.className = "uni-card";
                 card.innerHTML = `
                     <div class="card-header">
                         <div><strong>#${r.id}</strong> <span class="uni-pill">${escapeHtml(r.university)}</span></div>
@@ -471,9 +508,53 @@
             }
         }
 
+        // Masked PIN Modal Controls
         document.getElementById("unlockAdminBtn").addEventListener("click", () => {
-            const pin = prompt("請輸入管理員密碼以解鎖編輯與 Excel 匯入功能：");
-            if (pin) setAdminState(pin.trim());
+            const pinInput = document.getElementById("adminPinInput");
+            pinInput.value = "";
+            pinInput.type = "password";
+            document.getElementById("togglePinVisBtn").textContent = "顯示";
+            document.getElementById("pinModal").classList.add("open");
+            setTimeout(() => pinInput.focus(), 50);
+        });
+
+        document.getElementById("togglePinVisBtn").addEventListener("click", () => {
+            const pinInput = document.getElementById("adminPinInput");
+            const btn = document.getElementById("togglePinVisBtn");
+            if (pinInput.type === "password") {
+                pinInput.type = "text";
+                btn.textContent = "隱藏";
+            } else {
+                pinInput.type = "password";
+                btn.textContent = "顯示";
+            }
+        });
+
+        async function submitAdminPin() {
+            const pin = document.getElementById("adminPinInput").value.trim();
+            if (!pin) {
+                alert("請輸入管理員密碼！");
+                return;
+            }
+            const btn = document.getElementById("confirmPinBtn");
+            btn.disabled = true;
+            btn.textContent = "驗證中…";
+            adminPin = pin;
+            const ok = await sendPostAction({ action: "verify" }, true);
+            btn.disabled = false;
+            btn.textContent = "確認解鎖";
+            if (ok) {
+                closeModal("pinModal");
+                setAdminState(pin);
+                document.getElementById("syncStatus").textContent = "已同步 Google Sheets";
+            } else {
+                adminPin = "";
+            }
+        }
+
+        document.getElementById("confirmPinBtn").addEventListener("click", submitAdminPin);
+        document.getElementById("adminPinInput").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") submitAdminPin();
         });
         document.getElementById("logoutAdminBtn").addEventListener("click", () => setAdminState(""));
 
@@ -528,7 +609,6 @@
             card.className = "table-card " + (e.target.value === "cards" ? "view-cards" : "view-table");
         });
 
-        // 響應式預設版型與啟動
         document.getElementById("tableCard").classList.add(window.innerWidth <= 768 ? "view-cards" : "view-table");
         document.getElementById("viewMode").value = window.innerWidth <= 768 ? "cards" : "table";
         if (adminPin) setAdminState(adminPin);
